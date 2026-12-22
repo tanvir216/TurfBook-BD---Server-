@@ -15,7 +15,9 @@ async function verifyToken(req, res, next) {
       token = req.headers.authorization.split(" ")[1];
     }
     if (!token) {
-      return res.status(401).json({ success: false, message: "Please log in first" });
+      return res
+        .status(401)
+        .json({ success: false, message: "Please log in first" });
     }
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
@@ -24,16 +26,28 @@ async function verifyToken(req, res, next) {
     // instead of trusting the role that was inside the old token.
     const user = await User.findById(decoded.id);
     if (!user) {
-      return res.status(401).json({ success: false, message: "User no longer exists" });
+      return res
+        .status(401)
+        .json({ success: false, message: "User no longer exists" });
     }
     if (user.isBlocked) {
-      return res.status(403).json({ success: false, message: "Your account has been blocked by admin" });
+      return res
+        .status(403)
+        .json({
+          success: false,
+          message: "Your account has been blocked by admin",
+        });
     }
 
     req.user = user; // route handlers can now use req.user
     next();
   } catch (error) {
-    return res.status(401).json({ success: false, message: "Invalid or expired token, please log in again" });
+    return res
+      .status(401)
+      .json({
+        success: false,
+        message: "Invalid or expired token, please log in again",
+      });
   }
 }
 

@@ -2,11 +2,19 @@ const mongoose = require("mongoose");
 
 const bookingSchema = new mongoose.Schema(
   {
-    player: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+    player: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
     turf: { type: mongoose.Schema.Types.ObjectId, ref: "Turf", required: true },
     // Copied from the turf at booking time so owner queries stay simple
     // even if the turf is edited later.
-    owner: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+    owner: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
     date: { type: String, required: true }, // "YYYY-MM-DD" (local booking date)
     startHour: { type: Number, required: true, min: 0, max: 23 }, // 18 = 6 PM
     endHour: { type: Number, required: true, min: 1, max: 24 }, // 20 = 8 PM
@@ -19,10 +27,14 @@ const bookingSchema = new mongoose.Schema(
     },
     // Payment is tracked separately: a booking can be Pending + Paid
     // (player paid, waiting for owner approval).
-    paymentStatus: { type: String, enum: ["Unpaid", "Paid", "Failed"], default: "Unpaid" },
+    paymentStatus: {
+      type: String,
+      enum: ["Unpaid", "Paid", "Failed"],
+      default: "Unpaid",
+    },
     stripeSessionId: { type: String, default: "" },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 // Speeds up the double-booking overlap check (same turf + same date).
