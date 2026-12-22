@@ -16,7 +16,13 @@ router.post("/register", async (req, res) => {
     if (error) return res.status(400).json({ success: false, message: error });
 
     const existing = await User.findOne({ email: email.toLowerCase().trim() });
-    if (existing) return res.status(409).json({ success: false, message: "An account with this email already exists" });
+    if (existing)
+      return res
+        .status(409)
+        .json({
+          success: false,
+          message: "An account with this email already exists",
+        });
 
     // Never store the plain password — store a bcrypt hash.
     const hashedPassword = await bcrypt.hash(password, 10);
@@ -28,9 +34,20 @@ router.post("/register", async (req, res) => {
     });
 
     sendTokenCookie(res, user);
-    return res.status(201).json({ success: true, message: "Registration successful", user: user.toSafeJSON() });
+    return res
+      .status(201)
+      .json({
+        success: true,
+        message: "Registration successful",
+        user: user.toSafeJSON(),
+      });
   } catch (error) {
-    return res.status(500).json({ success: false, message: "Registration failed. Please try again." });
+    return res
+      .status(500)
+      .json({
+        success: false,
+        message: "Registration failed. Please try again.",
+      });
   }
 });
 
@@ -39,24 +56,44 @@ router.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
     if (!isValidEmail(email) || !password) {
-      return res.status(400).json({ success: false, message: "Email and password are required" });
+      return res
+        .status(400)
+        .json({ success: false, message: "Email and password are required" });
     }
-    const user = await User.findOne({ email: email.toLowerCase().trim() }).select("+password");
+    const user = await User.findOne({
+      email: email.toLowerCase().trim(),
+    }).select("+password");
     // Same message for wrong email and wrong password, so attackers
     // cannot guess which emails are registered.
     if (!user || !user.password) {
-      return res.status(401).json({ success: false, message: "Invalid email or password" });
+      return res
+        .status(401)
+        .json({ success: false, message: "Invalid email or password" });
     }
     const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) return res.status(401).json({ success: false, message: "Invalid email or password" });
+    if (!isMatch)
+      return res
+        .status(401)
+        .json({ success: false, message: "Invalid email or password" });
     if (user.isBlocked) {
-      return res.status(403).json({ success: false, message: "Your account has been blocked by admin" });
+      return res
+        .status(403)
+        .json({
+          success: false,
+          message: "Your account has been blocked by admin",
+        });
     }
 
     sendTokenCookie(res, user);
-    return res.json({ success: true, message: "Login successful", user: user.toSafeJSON() });
+    return res.json({
+      success: true,
+      message: "Login successful",
+      user: user.toSafeJSON(),
+    });
   } catch (error) {
-    return res.status(500).json({ success: false, message: "Login failed. Please try again." });
+    return res
+      .status(500)
+      .json({ success: false, message: "Login failed. Please try again." });
   }
 });
 
@@ -67,9 +104,18 @@ router.post("/google", async (req, res) => {
   try {
     const { credential, role } = req.body;
     if (!process.env.GOOGLE_CLIENT_ID) {
-      return res.status(503).json({ success: false, message: "Google login is not configured on the server (GOOGLE_CLIENT_ID missing)" });
+      return res
+        .status(503)
+        .json({
+          success: false,
+          message:
+            "Google login is not configured on the server (GOOGLE_CLIENT_ID missing)",
+        });
     }
-    if (!credential) return res.status(400).json({ success: false, message: "Google credential is required" });
+    if (!credential)
+      return res
+        .status(400)
+        .json({ success: false, message: "Google credential is required" });
 
     const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
     const ticket = await client.verifyIdToken({
@@ -77,7 +123,10 @@ router.post("/google", async (req, res) => {
       audience: process.env.GOOGLE_CLIENT_ID,
     });
     const payload = ticket.getPayload();
-    if (!payload?.email) return res.status(401).json({ success: false, message: "Could not verify Google account" });
+    if (!payload?.email)
+      return res
+        .status(401)
+        .json({ success: false, message: "Could not verify Google account" });
 
     let user = await User.findOne({ email: payload.email.toLowerCase() });
     if (!user) {
@@ -90,13 +139,27 @@ router.post("/google", async (req, res) => {
       });
     }
     if (user.isBlocked) {
-      return res.status(403).json({ success: false, message: "Your account has been blocked by admin" });
+      return res
+        .status(403)
+        .json({
+          success: false,
+          message: "Your account has been blocked by admin",
+        });
     }
 
     sendTokenCookie(res, user);
-    return res.json({ success: true, message: "Login successful", user: user.toSafeJSON() });
+    return res.json({
+      success: true,
+      message: "Login successful",
+      user: user.toSafeJSON(),
+    });
   } catch (error) {
-    return res.status(401).json({ success: false, message: "Google login failed. Please try again." });
+    return res
+      .status(401)
+      .json({
+        success: false,
+        message: "Google login failed. Please try again.",
+      });
   }
 });
 
