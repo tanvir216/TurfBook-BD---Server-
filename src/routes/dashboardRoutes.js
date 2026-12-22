@@ -15,7 +15,13 @@ router.get("/stats", verifyToken, async (req, res) => {
     const user = req.user;
 
     if (user.role === "admin") {
-      const [totalUsers, totalTurfs, totalBookings, payments, bookingsByStatus] = await Promise.all([
+      const [
+        totalUsers,
+        totalTurfs,
+        totalBookings,
+        payments,
+        bookingsByStatus,
+      ] = await Promise.all([
         User.countDocuments(),
         Turf.countDocuments(),
         Booking.countDocuments(),
@@ -50,9 +56,12 @@ router.get("/stats", verifyToken, async (req, res) => {
         stats: {
           myTurfs,
           totalBookings: myBookings.length,
-          pendingRequests: myBookings.filter((b) => b.status === "Pending").length,
+          pendingRequests: myBookings.filter((b) => b.status === "Pending")
+            .length,
           totalRevenue: myBookings
-            .filter((b) => b.paymentStatus === "Paid" && b.status !== "Cancelled")
+            .filter(
+              (b) => b.paymentStatus === "Paid" && b.status !== "Cancelled",
+            )
             .reduce((sum, b) => sum + b.totalPrice, 0),
         },
         chart: statusChart(bookingsByStatus),
@@ -70,8 +79,11 @@ router.get("/stats", verifyToken, async (req, res) => {
       role: "player",
       stats: {
         totalBookings: myBookings.length,
-        upcomingBookings: myBookings.filter((b) => ["Pending", "Approved"].includes(b.status)).length,
-        completedBookings: myBookings.filter((b) => b.status === "Completed").length,
+        upcomingBookings: myBookings.filter((b) =>
+          ["Pending", "Approved"].includes(b.status),
+        ).length,
+        completedBookings: myBookings.filter((b) => b.status === "Completed")
+          .length,
         totalSpent: myBookings
           .filter((b) => b.paymentStatus === "Paid")
           .reduce((sum, b) => sum + b.totalPrice, 0),
@@ -79,7 +91,9 @@ router.get("/stats", verifyToken, async (req, res) => {
       chart: statusChart(bookingsByStatus),
     });
   } catch (error) {
-    return res.status(500).json({ success: false, message: "Could not load dashboard stats" });
+    return res
+      .status(500)
+      .json({ success: false, message: "Could not load dashboard stats" });
   }
 });
 

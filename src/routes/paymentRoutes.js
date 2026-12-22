@@ -43,12 +43,10 @@ router.post(
         req.user.role !== "admin" &&
         booking.player.toString() !== req.user._id.toString()
       ) {
-        return res
-          .status(403)
-          .json({
-            success: false,
-            message: "You can only pay for your own bookings",
-          });
+        return res.status(403).json({
+          success: false,
+          message: "You can only pay for your own bookings",
+        });
       }
       if (booking.paymentStatus === "Paid") {
         return res
@@ -56,12 +54,10 @@ router.post(
           .json({ success: false, message: "This booking is already paid" });
       }
       if (booking.status === "Cancelled") {
-        return res
-          .status(400)
-          .json({
-            success: false,
-            message: "A cancelled booking cannot be paid",
-          });
+        return res.status(400).json({
+          success: false,
+          message: "A cancelled booking cannot be paid",
+        });
       }
 
       const session = await stripe.checkout.sessions.create({
@@ -93,12 +89,10 @@ router.post(
       return res.json({ success: true, url: session.url });
     } catch (error) {
       console.error("Stripe checkout error:", error.message);
-      return res
-        .status(500)
-        .json({
-          success: false,
-          message: "Could not start payment. Please try again.",
-        });
+      return res.status(500).json({
+        success: false,
+        message: "Could not start payment. Please try again.",
+      });
     }
   },
 );
@@ -132,22 +126,18 @@ router.post(
 
       const booking = await Booking.findById(session.metadata.bookingId);
       if (!booking)
-        return res
-          .status(404)
-          .json({
-            success: false,
-            message: "Booking not found for this payment",
-          });
+        return res.status(404).json({
+          success: false,
+          message: "Booking not found for this payment",
+        });
       if (
         req.user.role !== "admin" &&
         booking.player.toString() !== req.user._id.toString()
       ) {
-        return res
-          .status(403)
-          .json({
-            success: false,
-            message: "This payment belongs to another user",
-          });
+        return res.status(403).json({
+          success: false,
+          message: "This payment belongs to another user",
+        });
       }
 
       if (booking.paymentStatus !== "Paid") {

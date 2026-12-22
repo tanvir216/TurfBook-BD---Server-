@@ -23,11 +23,12 @@ app.use(
   cors({
     origin(origin, callback) {
       // Allow non-browser tools (Postman etc.) which send no Origin header.
-      if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+      if (!origin || allowedOrigins.includes(origin))
+        return callback(null, true);
       return callback(new Error(`CORS blocked for origin: ${origin}`));
     },
     credentials: true,
-  })
+  }),
 );
 app.use(express.json());
 app.use(cookieParser());
@@ -39,7 +40,9 @@ app.use(async (req, res, next) => {
     await connectDB();
     next();
   } catch (error) {
-    return res.status(503).json({ success: false, message: "Database connection failed" });
+    return res
+      .status(503)
+      .json({ success: false, message: "Database connection failed" });
   }
 });
 
@@ -47,7 +50,11 @@ app.get("/", (req, res) => {
   res.json({ success: true, message: "TurfBook BD API is running" });
 });
 app.get("/api/health", (req, res) => {
-  res.json({ success: true, message: "OK", timestamp: new Date().toISOString() });
+  res.json({
+    success: true,
+    message: "OK",
+    timestamp: new Date().toISOString(),
+  });
 });
 
 app.use("/api/auth", authRoutes);
@@ -65,7 +72,9 @@ app.use((req, res) => {
 // Central error handler (e.g. CORS rejection, invalid JSON body)
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
-  res.status(500).json({ success: false, message: err.message || "Server error" });
+  res
+    .status(500)
+    .json({ success: false, message: err.message || "Server error" });
 });
 
 module.exports = app;
