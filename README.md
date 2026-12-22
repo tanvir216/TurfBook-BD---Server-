@@ -2,17 +2,17 @@
 
 Backend API for **TurfBook BD**, a turf/court booking platform for Dhaka. Players find turfs by area, sport and price, book an hourly slot, and pay online. Turf owners list their turfs and approve booking requests. An admin manages users, bookings and payments.
 
-- **Live API:** `https://YOUR-SERVER.vercel.app` *(replace after deployment)*
-- **Live client:** `https://YOUR-CLIENT.vercel.app` *(replace after deployment)*
-- **Client repo:** `https://github.com/tanvir216/turfbook-client` *(replace with your repo link)*
+- **Live API:** `https://YOUR-SERVER.vercel.app` _(replace after deployment)_
+- **Live client:** `https://YOUR-CLIENT.vercel.app` _(replace after deployment)_
+- **Client repo:** `https://github.com/tanvir216/turfbook-client` _(replace with your repo link)_
 
 ## Roles
 
-| Role | What they can do |
-| --- | --- |
+| Role       | What they can do                                                                                                         |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------ |
 | **Player** | Browse/search turfs, book hourly slots, pay online, view booking history with payment status, cancel/delete own bookings |
-| **Owner** | Create/edit/delete own turfs, approve/decline/complete booking requests for own turfs, see earnings |
-| **Admin** | View all users, change user roles, block/unblock users, view all bookings and all payments, manage any turf |
+| **Owner**  | Create/edit/delete own turfs, approve/decline/complete booking requests for own turfs, see earnings                      |
+| **Admin**  | View all users, change user roles, block/unblock users, view all bookings and all payments, manage any turf              |
 
 ## Features
 
@@ -40,26 +40,26 @@ A booking stores `date`, `startHour` and `endHour`. Two ranges overlap when `new
 
 ## Test logins (after running the seed)
 
-| Role | Email | Password |
-| --- | --- | --- |
-| Admin | `admin@turfbook.test` | `Admin@123` |
-| Owner | `owner@turfbook.test` | `Owner@123` |
+| Role   | Email                  | Password     |
+| ------ | ---------------------- | ------------ |
+| Admin  | `admin@turfbook.test`  | `Admin@123`  |
+| Owner  | `owner@turfbook.test`  | `Owner@123`  |
 | Player | `player@turfbook.test` | `Player@123` |
 
 ## Environment variables
 
 Copy `.env.example` to `.env` and fill in your own values. Never commit `.env`.
 
-| Variable | Purpose |
-| --- | --- |
-| `PORT` | Local server port (default 5000) |
-| `NODE_ENV` | `development` locally, `production` on Vercel |
-| `MONGODB_URI` | MongoDB Atlas connection string |
-| `JWT_SECRET` | Long random secret used to sign JWTs |
-| `JWT_EXPIRES_IN` | Token lifetime (default `7d`) |
-| `CLIENT_URL` | Allowed CORS origin(s), comma-separated (e.g. `http://localhost:3000`) |
-| `GOOGLE_CLIENT_ID` | Google OAuth Web client ID (same value as the client's `NEXT_PUBLIC_GOOGLE_CLIENT_ID`) |
-| `STRIPE_SECRET_KEY` | Stripe **sandbox** secret key (`sk_test_...`) |
+| Variable            | Purpose                                                                                |
+| ------------------- | -------------------------------------------------------------------------------------- |
+| `PORT`              | Local server port (default 5000)                                                       |
+| `NODE_ENV`          | `development` locally, `production` on Vercel                                          |
+| `MONGODB_URI`       | MongoDB Atlas connection string                                                        |
+| `JWT_SECRET`        | Long random secret used to sign JWTs                                                   |
+| `JWT_EXPIRES_IN`    | Token lifetime (default `7d`)                                                          |
+| `CLIENT_URL`        | Allowed CORS origin(s), comma-separated (e.g. `http://localhost:3000`)                 |
+| `GOOGLE_CLIENT_ID`  | Google OAuth Web client ID (same value as the client's `NEXT_PUBLIC_GOOGLE_CLIENT_ID`) |
+| `STRIPE_SECRET_KEY` | Stripe **sandbox** secret key (`sk_test_...`)                                          |
 
 ## Run locally
 
@@ -74,11 +74,11 @@ Health check: `GET /api/health`
 
 ## API overview
 
-| Area | Endpoints |
-| --- | --- |
-| Auth | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/google`, `GET /api/auth/me`, `POST /api/auth/logout` |
-| Turfs | `GET /api/turfs` (search/filter/sort/pagination), `GET /api/turfs/areas`, `GET /api/turfs/my`, `GET /api/turfs/:id`, `GET /api/turfs/:id/availability?date=`, `POST /api/turfs`, `PUT /api/turfs/:id`, `DELETE /api/turfs/:id` |
-| Bookings | `POST /api/bookings`, `GET /api/bookings/my`, `GET /api/bookings/requests`, `GET /api/bookings` (admin), `PATCH /api/bookings/:id/status`, `PATCH /api/bookings/:id/cancel`, `DELETE /api/bookings/:id` |
-| Payments | `POST /api/payments/checkout`, `POST /api/payments/verify`, `GET /api/payments` (admin) |
-| Admin | `GET /api/admin/users`, `PATCH /api/admin/users/:id/role`, `PATCH /api/admin/users/:id/block` |
-| Dashboard | `GET /api/dashboard/stats` (role-aware) |
+| Area      | Endpoints                                                                                                                                                                                                                      |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Auth      | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/google`, `GET /api/auth/me`, `POST /api/auth/logout`                                                                                                        |
+| Turfs     | `GET /api/turfs` (search/filter/sort/pagination), `GET /api/turfs/areas`, `GET /api/turfs/my`, `GET /api/turfs/:id`, `GET /api/turfs/:id/availability?date=`, `POST /api/turfs`, `PUT /api/turfs/:id`, `DELETE /api/turfs/:id` |
+| Bookings  | `POST /api/bookings`, `GET /api/bookings/my`, `GET /api/bookings/requests`, `GET /api/bookings` (admin), `PATCH /api/bookings/:id/status`, `PATCH /api/bookings/:id/cancel`, `DELETE /api/bookings/:id`                        |
+| Payments  | `POST /api/payments/checkout`, `POST /api/payments/verify`, `GET /api/payments` (admin)                                                                                                                                        |
+| Admin     | `GET /api/admin/users`, `PATCH /api/admin/users/:id/role`, `PATCH /api/admin/users/:id/block`                                                                                                                                  |
+| Dashboard | `GET /api/dashboard/stats` (role-aware)                                                                                                                                                                                        |
