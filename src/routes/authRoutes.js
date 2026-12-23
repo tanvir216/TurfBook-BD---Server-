@@ -8,7 +8,6 @@ const { validateRegister, isValidEmail } = require("../utils/validators");
 
 const router = express.Router();
 
-// POST /api/auth/register  { name, email, password, role: "player" | "owner" }
 router.post("/register", async (req, res) => {
   try {
     const { name, email, password, role } = req.body;
@@ -24,21 +23,21 @@ router.post("/register", async (req, res) => {
           message: "An account with this email already exists",
         });
 
-    // Never store the plain password — store a bcrypt hash.
     const hashedPassword = await bcrypt.hash(password, 10);
     const user = await User.create({
       name: name.trim(),
       email: email.toLowerCase().trim(),
       password: hashedPassword,
-      role: role === "owner" ? "owner" : "player", // admin can never be self-chosen
+      role: role === "owner" ? "owner" : "player",
     });
 
-    sendTokenCookie(res, user);
+    const token = sendTokenCookie(res, user);
     return res
       .status(201)
       .json({
         success: true,
         message: "Registration successful",
+        token,
         user: user.toSafeJSON(),
       });
   } catch (error) {
@@ -51,7 +50,6 @@ router.post("/register", async (req, res) => {
   }
 });
 
-// POST /api/auth/login  { email, password }
 router.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -63,8 +61,6 @@ router.post("/login", async (req, res) => {
     const user = await User.findOne({
       email: email.toLowerCase().trim(),
     }).select("+password");
-    // Same message for wrong email and wrong password, so attackers
-    // cannot guess which emails are registered.
     if (!user || !user.password) {
       return res
         .status(401)
@@ -84,10 +80,11 @@ router.post("/login", async (req, res) => {
         });
     }
 
-    sendTokenCookie(res, user);
+    const token = sendTokenCookie(res, user);
     return res.json({
       success: true,
       message: "Login successful",
+      token,
       user: user.toSafeJSON(),
     });
   } catch (error) {
@@ -97,9 +94,6 @@ router.post("/login", async (req, res) => {
   }
 });
 
-// POST /api/auth/google  { credential, role? }
-// The client sends the Google ID token; we verify it with Google using our
-// client ID, then issue OUR OWN JWT — the rest of the app only knows our JWT.
 router.post("/google", async (req, res) => {
   try {
     const { credential, role } = req.body;
@@ -133,7 +127,7 @@ router.post("/google", async (req, res) => {
       user = await User.create({
         name: payload.name || payload.email.split("@")[0],
         email: payload.email.toLowerCase(),
-        role: role === "owner" ? "owner" : "player", // new Google users default to player
+        role: role === "owner" ? "owner" : "player",
         authProvider: "google",
         avatar: payload.picture || "",
       });
@@ -147,10 +141,11 @@ router.post("/google", async (req, res) => {
         });
     }
 
-    sendTokenCookie(res, user);
+    const token = sendTokenCookie(res, user);
     return res.json({
       success: true,
       message: "Login successful",
+      token,
       user: user.toSafeJSON(),
     });
   } catch (error) {
@@ -163,12 +158,10 @@ router.post("/google", async (req, res) => {
   }
 });
 
-// GET /api/auth/me — who is logged in? (used by the client on page load)
 router.get("/me", verifyToken, (req, res) => {
   return res.json({ success: true, user: req.user.toSafeJSON() });
 });
 
-// POST /api/auth/logout
 router.post("/logout", (req, res) => {
   clearTokenCookie(res);
   return res.json({ success: true, message: "Logged out successfully" });
