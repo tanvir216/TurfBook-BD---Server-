@@ -1,18 +1,16 @@
 const express = require("express");
 const Turf = require("../models/Turf");
 const Booking = require("../models/Booking");
+const User = require("../models/User");
 const { verifyToken, verifyRole } = require("../middleware/auth");
 const { validateTurf } = require("../utils/validators");
 
 const router = express.Router();
 
-// Escape user input before putting it in a RegExp (search text is not code).
 function escapeRegex(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-// GET /api/turfs?search=&area=&sportType=&minPrice=&maxPrice=&sort=&page=&limit=
-// Public listing with SERVER-SIDE search, filter, sort and pagination.
 router.get("/", async (req, res) => {
   try {
     const { search, area, sportType, minPrice, maxPrice, sort } = req.query;
@@ -64,7 +62,6 @@ router.get("/", async (req, res) => {
   }
 });
 
-// GET /api/turfs/areas — distinct areas for the filter dropdown
 router.get("/areas", async (req, res) => {
   try {
     const areas = await Turf.distinct("area", { isActive: true });
@@ -76,8 +73,6 @@ router.get("/areas", async (req, res) => {
   }
 });
 
-// GET /api/turfs/my — turfs owned by the logged-in owner
-// (declared before "/:id" so "my" is not treated as an id)
 router.get(
   "/my",
   verifyToken,
@@ -95,7 +90,52 @@ router.get(
   },
 );
 
-// GET /api/turfs/:id — public details
+router.get("/saved", verifyToken, async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id).populate("savedTurfs");
+    const turfs = (user.savedTurfs || []).filter(
+      (turf) => turf && turf.isActive,
+    );
+    return res.json({ success: true, turfs });
+  } catch {
+    return res
+      .status(500)
+      .json({ success: false, message: "Could not load saved turfs" });
+  }
+});
+
+router.post("/:id/save", verifyToken, async (req, res) => {
+  try {
+    const turf = await Turf.findById(req.params.id);
+    if (!turf)
+      return res
+        .status(404)
+        .json({ success: false, message: "Turf not found" });
+    const user = await User.findById(req.user._id);
+    const alreadySaved = user.savedTurfs.some(
+      (id) => id.toString() === turf._id.toString(),
+    );
+    if (alreadySaved) {
+      user.savedTurfs = user.savedTurfs.filter(
+        (id) => id.toString() !== turf._id.toString(),
+      );
+    } else {
+      user.savedTurfs.push(turf._id);
+    }
+    await user.save();
+    return res.json({
+      success: true,
+      saved: !alreadySaved,
+      savedTurfs: user.savedTurfs.map((id) => id.toString()),
+      message: alreadySaved ? "Removed from saved turfs" : "Saved to your list",
+    });
+  } catch {
+    return res
+      .status(500)
+      .json({ success: false, message: "Could not update saved turfs" });
+  }
+});
+
 router.get("/:id", async (req, res) => {
   try {
     const turf = await Turf.findById(req.params.id).populate(
@@ -112,8 +152,6 @@ router.get("/:id", async (req, res) => {
   }
 });
 
-// GET /api/turfs/:id/availability?date=YYYY-MM-DD
-// Returns the hour ranges already taken, so the client can disable those slots.
 router.get("/:id/availability", async (req, res) => {
   try {
     const { date } = req.query;
@@ -133,7 +171,6 @@ router.get("/:id/availability", async (req, res) => {
       $or: [
         { paymentStatus: "Paid" },
         { status: { $in: ["Approved", "Completed"] } },
-        // A fresh unpaid booking holds its slot for 15 minutes while paying.
         { paymentStatus: "Unpaid", createdAt: { $gte: fifteenMinutesAgo } },
       ],
     }).select("startHour endHour status paymentStatus");
@@ -152,7 +189,6 @@ router.get("/:id/availability", async (req, res) => {
   }
 });
 
-// POST /api/turfs — owner (or admin) creates a turf
 router.post(
   "/",
   verifyToken,
@@ -165,7 +201,7 @@ router.post(
 
       const turf = await Turf.create({
         ...pickTurfFields(req.body),
-        owner: req.user._id, // owner always comes from the token, never from the client
+        owner: req.user._id,
       });
       return res
         .status(201)
@@ -178,7 +214,6 @@ router.post(
   },
 );
 
-// PUT /api/turfs/:id — owner edits OWN turf; admin can edit any
 router.put(
   "/:id",
   verifyToken,
@@ -191,7 +226,6 @@ router.put(
           .status(404)
           .json({ success: false, message: "Turf not found" });
 
-      // Ownership check on the server — hiding the edit button is not enough.
       if (
         req.user.role !== "admin" &&
         turf.owner.toString() !== req.user._id.toString()
@@ -224,7 +258,6 @@ router.put(
   },
 );
 
-// DELETE /api/turfs/:id — owner deletes OWN turf; admin can delete any
 router.delete(
   "/:id",
   verifyToken,
@@ -257,8 +290,6 @@ router.delete(
   },
 );
 
-// Only these fields may come from the client. This stops a user from
-// sending e.g. { owner: "someone-else", rating: 5 } in the request body.
 function pickTurfFields(body) {
   const fields = {};
   const allowed = [
