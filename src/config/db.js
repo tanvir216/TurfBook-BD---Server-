@@ -1,7 +1,5 @@
 const mongoose = require("mongoose");
 
-// On Vercel the same function instance can be reused for many requests,
-// so we cache the connection promise instead of connecting on every request.
 let cached = global.__turfbookMongoose;
 if (!cached) cached = global.__turfbookMongoose = { conn: null, promise: null };
 
@@ -15,7 +13,13 @@ async function connectDB() {
   if (!cached.promise) {
     cached.promise = mongoose.connect(process.env.MONGODB_URI).then((m) => m);
   }
-  cached.conn = await cached.promise;
+  try {
+    cached.conn = await cached.promise;
+  } catch (error) {
+    cached.promise = null;
+    cached.conn = null;
+    throw error;
+  }
   return cached.conn;
 }
 
