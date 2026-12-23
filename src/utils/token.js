@@ -9,12 +9,14 @@ function signToken(user) {
 }
 
 function cookieOptions() {
-  const isProduction = process.env.NODE_ENV === "production";
+  const isProduction =
+    process.env.NODE_ENV === "production" || Boolean(process.env.VERCEL);
   return {
     httpOnly: true,
     secure: isProduction,
     sameSite: isProduction ? "none" : "lax",
-    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days, matches JWT_EXPIRES_IN default
+    partitioned: isProduction,
+    maxAge: 7 * 24 * 60 * 60 * 1000,
     path: "/",
   };
 }
