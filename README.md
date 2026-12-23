@@ -2,9 +2,9 @@
 
 Backend API for **TurfBook BD**, a turf/court booking platform for Dhaka. Players find turfs by area, sport and price, book an hourly slot, and pay online. Turf owners list their turfs and approve booking requests. An admin manages users, bookings and payments.
 
-- **Live API:** `https://YOUR-SERVER.vercel.app` _(replace after deployment)_
-- **Live client:** `https://YOUR-CLIENT.vercel.app` _(replace after deployment)_
-- **Client repo:** `https://github.com/tanvir216/turfbook-client` _(replace with your repo link)_
+- **Live API:** https://turf-book-bd-server.vercel.app
+- **Live client:** https://turf-book-bd-client.vercel.app
+- **Client repo:** https://github.com/tanvir216/TurfBook-BD---Client-
 
 ## Roles
 
@@ -74,11 +74,11 @@ Health check: `GET /api/health`
 
 ## API overview
 
-| Area      | Endpoints                                                                                                                                                                                                                      |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Auth      | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/google`, `GET /api/auth/me`, `POST /api/auth/logout`                                                                                                        |
-| Turfs     | `GET /api/turfs` (search/filter/sort/pagination), `GET /api/turfs/areas`, `GET /api/turfs/my`, `GET /api/turfs/:id`, `GET /api/turfs/:id/availability?date=`, `POST /api/turfs`, `PUT /api/turfs/:id`, `DELETE /api/turfs/:id` |
-| Bookings  | `POST /api/bookings`, `GET /api/bookings/my`, `GET /api/bookings/requests`, `GET /api/bookings` (admin), `PATCH /api/bookings/:id/status`, `PATCH /api/bookings/:id/cancel`, `DELETE /api/bookings/:id`                        |
-| Payments  | `POST /api/payments/checkout`, `POST /api/payments/verify`, `GET /api/payments` (admin)                                                                                                                                        |
-| Admin     | `GET /api/admin/users`, `PATCH /api/admin/users/:id/role`, `PATCH /api/admin/users/:id/block`                                                                                                                                  |
-| Dashboard | `GET /api/dashboard/stats` (role-aware)                                                                                                                                                                                        |
+| Area      | Endpoints                                                                                                                                                                                                                                                                                              |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Auth      | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/google`, `GET /api/auth/me`, `POST /api/auth/logout`                                                                                                                                                                                |
+| Turfs     | `GET /api/turfs` (search/filter/sort/pagination), `GET /api/turfs/saved`, `POST /api/turfs/:id/save` (toggle saved turf), `GET /api/turfs/areas`, `GET /api/turfs/my`, `GET /api/turfs/:id`, `GET /api/turfs/:id/availability?date=`, `POST /api/turfs`, `PUT /api/turfs/:id`, `DELETE /api/turfs/:id` |
+| Bookings  | `POST /api/bookings`, `GET /api/bookings/my`, `GET /api/bookings/requests`, `GET /api/bookings` (admin), `PATCH /api/bookings/:id/status`, `PATCH /api/bookings/:id/cancel`, `DELETE /api/bookings/:id`                                                                                                |
+| Payments  | `POST /api/payments/checkout`, `POST /api/payments/verify`, `GET /api/payments` (admin)                                                                                                                                                                                                                |
+| Admin     | `GET /api/admin/users`, `PATCH /api/admin/users/:id/role`, `PATCH /api/admin/users/:id/block`                                                                                                                                                                                                          |
+| Dashboard | `GET /api/dashboard/stats` (role-aware)                                                                                                                                                                                                                                                                |
